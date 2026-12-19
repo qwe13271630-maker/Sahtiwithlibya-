@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "707148154122-7su7fent9d9va0nr58cgj6e2h5l00o1h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.sahatilibya.krmvtz",
+            "certificate_hash": "1eea8be983797769a4f9014ae107e361dad1a132"
+          }
+        },
+        {
           "client_id": "707148154122-l57ghk5d0mb39ljeffj9f5qt3g7kkn5p.apps.googleusercontent.com",
           "client_type": 3
         }
