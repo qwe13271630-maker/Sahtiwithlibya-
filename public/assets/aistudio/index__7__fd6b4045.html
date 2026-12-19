@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صحتي بالليبي</title>
+<meta name="description" content="صحتي بالليبي: دردشة صحية، وشرح التحاليل وتقارير الأشعة باللهجة الليبية، ومعلومات من الطب النبوي، ومعجم للمصطلحات الطبية، وملاحظات وأبحاث، مع تنبيهات السلامة.">
+<style>
+  :root{
+    --bg:#f4faf8; --card:#ffffff; --text:#1f2a24; --muted:#5b6b62;
+    --brand:#0f7a5a; --brand-dark:#0b5c44; --soft:#e3f1eb;
+    --warn-bg:#fff4e5; --warn-text:#7a4a00; --border:#dbe7e2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121714; --card:#1a211d; --text:#e8efea; --muted:#9bb0a4;
+      --brand:#3fbf93; --brand-dark:#2fa07a; --soft:#1f2e27;
+      --warn-bg:#3a2a10; --warn-text:#ffd79a; --border:#2a352f;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Tahoma","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:16px;min-height:100vh;display:flex;flex-direction:column}
+  button,input,textarea,select{font-family:inherit}
+
+  /* ===== الشريط العلوي الأفقي ===== */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border)}
+  .topbar-row{display:flex;align-items:center;gap:16px;padding:10px 16px;max-width:1200px;margin:0 auto}
+  .logo{font-weight:700;font-size:18px;color:var(--brand);white-space:nowrap}
+  .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font-size:15px}
+  .tab:hover{color:var(--brand)}
+  .tab[aria-selected="true"]{background:var(--soft);color:var(--brand-dark);border-color:var(--border)}
+
+  /* ===== الملاحظات في الأعلى، أفقية ===== */
+  .notes-strip{border-bottom:1px solid var(--border);background:var(--card)}
+  .notes-head{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:10px 16px 0}
+  .notes-head h2{font-size:15px;color:var(--brand-dark)}
+  .scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 16px 16px;max-width:1200px;margin:0 auto}
+  .scroller>*{scroll-snap-align:start;flex:0 0 auto;min-width:0}
+  .note{width:300px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+  .note .date{font-size:12px;color:var(--muted)}
+  .note h3{font-size:16px;margin:2px 0 4px}
+  .note p{font-size:14px;color:var(--muted);white-space:pre-wrap}
+  .note a{display:inline-block;margin-top:8px;color:var(--brand);font-size:14px;font-weight:600;text-decoration:none}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+
+  /* ===== المحتوى ===== */
+  main{flex:1;display:flex;flex-direction:column;max-width:900px;width:100%;margin:0 auto;padding:0 16px;min-height:0}
+  .panel{display:none;flex:1;flex-direction:column}
+  .panel.active{display:flex}
+
+  /* الدردشة: الإجابة تملأ الشاشة، وخانة السؤال تحت */
+  #chat{min-height:60vh}
+  .welcome{margin:auto;text-align:center;padding:40px 10px}
+  .welcome h1{font-size:30px;line-height:1.5;margin-bottom:10px}
+  .welcome p{color:var(--muted);font-size:16px}
+  .thread{display:flex;flex-direction:column;gap:22px;padding:24px 0;flex:1}
+  .q{align-self:flex-start;background:var(--soft);padding:12px 16px;border-radius:16px;max-width:80%;white-space:pre-wrap;font-size:16px}
+  .a{white-space:pre-wrap;font-size:17px;line-height:2;padding:4px 2px;max-width:100%}
+  .a.loading{color:var(--muted)}
+  .a.error{color:var(--warn-text)}
+  .composer{position:sticky;bottom:0;background:var(--bg);padding:12px 0 18px}
+  .composer-box{display:flex;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:8px 8px 8px 14px}
+  .composer textarea{flex:1;border:0;background:transparent;color:var(--text);font-size:16px;resize:none;max-height:160px;padding:8px 4px;outline:none;min-height:24px}
+  .send{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:600}
+  .send:hover{background:var(--brand-dark)}
+  .send:disabled{opacity:.5;cursor:wait}
+  .composer .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+
+  /* لوحات أخرى */
+  .panel-title{font-size:24px;margin:28px 0 6px}
+  .panel-sub{color:var(--muted);margin-bottom:20px;font-size:15px}
+  .hscroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+  .hscroll>*{scroll-snap-align:start;flex:0 0 280px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .card h3{font-size:17px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+  .arrows{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+  .arrows button{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:6px 12px;cursor:pointer}
+  .verse{padding:18px 22px;border-inline-start:4px solid var(--brand);background:var(--card);border-radius:14px;font-size:20px;line-height:2;color:var(--brand-dark);margin:6px 0 18px}
+  .verse small{display:block;font-size:13px;color:var(--muted)}
+  .lab-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  select,textarea.plain{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:12px}
+  textarea.plain{min-height:150px;resize:vertical}
+  .btn{background:var(--brand);color:#fff;border:0;padding:12px 24px;border-radius:12px;cursor:pointer;font-weight:600;font-size:16px}
+  .btn:hover{background:var(--brand-dark)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .result{margin-top:16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;white-space:pre-wrap;min-height:60px}
+  .warn{background:var(--warn-bg);color:var(--warn-text);border-radius:16px;padding:20px 22px}
+  .warn ul{padding-inline-start:20px;margin-top:6px}
+  details{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--muted);margin-top:8px;font-size:15px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (max-width:640px){
+    .logo{display:none}
+    .welcome h1{font-size:24px}
+    .q{max-width:92%}
+    .note{width:260px}
+    .hscroll>*{flex-basis:240px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="logo">صحتي بالليبي</div>
+    <nav class="tabs" role="tablist" aria-label="الأقسام">
+      <button class="tab" role="tab" data-tab="chat" aria-selected="true">الدردشة</button>
+      <button class="tab" role="tab" data-tab="analysis" aria-selected="false">التحاليل والأشعة</button>
+      <button class="tab" role="tab" data-tab="prophetic" aria-selected="false">الطب النبوي</button>
+      <button class="tab" role="tab" data-tab="glossary" aria-selected="false">المعجم</button>
+      <button class="tab" role="tab" data-tab="safety" aria-selected="false">السلامة</button>
+      <button class="tab" role="tab" data-tab="faq" aria-selected="false">أسئلة شائعة</button>
+    </nav>
+  </div>
+</header>
+
+<!-- الملاحظات والأبحاث: دائما في الأعلى -->
+<section class="notes-strip" aria-label="الملاحظات والأبحاث">
+  <div class="notes-head"><h2>الملاحظات والأبحاث</h2></div>
+  <div class="scroller" id="notes-list"></div>
+</section>
+
+<main>
+
+  <!-- ===== الدردشة ===== -->
+  <div class="panel active" id="panel-chat">
+    <div class="welcome" id="welcome">
+      <h1>فهم صحتك بلغة بسيطة، بالليبي</h1>
+      <p>اكتب سؤالك تحت، وصحتي يرد عليك بوضوح.</p>
+      <p style="margin-top:18px;font-size:19px;color:var(--brand-dark)">﴿وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ﴾</p>
+      <p style="font-size:13px">سورة الشعراء، الآية 80</p>
+    </div>
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <div class="composer">
+      <div class="composer-box">
+        <textarea id="chatin" rows="1" placeholder="اكتب سؤالك هنا..." maxlength="2000"></textarea>
+        <button class="send" id="chatgo">أرسل</button>
+      </div>
+      <p class="fine">لا تكتب اسمك ولا رقم هويتك. الرد عام ولا يغني عن الطبيب.</p>
+    </div>
+  </div>
+
+  <!-- ===== التحاليل والأشعة ===== -->
+  <div class="panel" id="panel-analysis">
+    <h2 class="panel-title">شرح التحاليل وتقارير الأشعة</h2>
+    <p class="panel-sub">اكتب النص كما هو في التقرير، بدون اسمك ولا رقم هويتك</p>
+    <div class="lab-box">
+      <label for="kind" style="font-size:14px;color:var(--muted)">نوع النص</label>
+      <select id="kind">
+        <option value="lab">نتيجة تحليل</option>
+        <option value="report">تقرير أشعة</option>
+      </select>
+      <label for="labin" style="font-size:14px;color:var(--muted)">النص</label>
+      <textarea id="labin" class="plain" placeholder="مثال: Hemoglobin 10.2 g/dL (12-16) ..."></textarea>
+      <button class="btn" id="labgo">اشرح لي</button>
+      <div class="result" id="labout">الرد يظهر هنا.</div>
+    </div>
+  </div>
+
+  <!-- ===== الطب النبوي ===== -->
+  <div class="panel" id="panel-prophetic">
+    <h2 class="panel-title">الطب النبوي</h2>
+    <p class="panel-sub">تراث ديني وثقافي من كتب الحديث، ويُقرأ كمعرفة عامة ولا يغني عن الطبيب ولا يؤخر العلاج</p>
+    <div class="arrows"><button data-dir="-1" data-target="hs-prophetic">→</button><button data-dir="1" data-target="hs-prophetic">←</button></div>
+    <div class="hscroll" id="hs-prophetic">
+      <div class="card"><h3>الحبة السوداء</h3><p>وردت أحاديث في فضلها، منها ما رواه البخاري ومسلم عن أنها شفاء من كل داء إلا السام. ونتائج الدراسات الحديثة عنها متفاوتة، والاستعمال يكون باستشارة الطبيب.</p></div>
+      <div class="card"><h3>العسل</h3><p>ذكره القرآن الكريم في سورة النحل وفيه شفاء للناس. ويُعامل كغذاء ودواء مساعد، والمرضى يحتاجون متابعة طبية عند استعماله.</p></div>
+      <div class="card"><h3>الحجامة</h3><p>وردت أحاديث فيها في كتب الحديث. وهي إجراء له مخاطر، ولا تعتبرها الجهات الطبية بديلا عن العلاج، فاستشر طبيبك قبل أي إجراء.</p></div>
+      <div class="card"><h3>الحمية والاعتدال</h3><p>من أقوال النبي ﷺ: "ما ملأ آدمي وعاءً شرًّا من بطنه"، وهذا يتوافق مع نصائح الطب الحديث في الاعتدال بالأكل.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== المعجم ===== -->
+  <div class="panel" id="panel-glossary">
+    <h2 class="panel-title">معجم المصطلحات</h2>
+    <p class="panel-sub">شرح عام للمصطلحات، والقيم المرجعية تختلف من مختبر لآخر</p>
+    <div class="arrows"><button data-dir="-1" data-target="hs-glossary">→</button><button data-dir="1" data-target="hs-glossary">←</button></div>
+    <div class="hscroll" id="hs-glossary">
+      <div class="card"><h3>الهيموغلوبين (Hemoglobin)</h3><p>البروتين اللي في كريات الدم الحمراء ونقل الأكسجين. انخفاضه غالبا يرتبط بفقر الدم، وقراءة السبب تحتاج طبيب.</p></div>
+      <div class="card"><h3>كريات الدم البيضاء (WBC)</h3><p>خلايا المناعة. ارتفاعها أو انخفاضها ممكن يكون لأسباب كثيرة، فتحتاج تقييم مع الطبيب.</p></div>
+      <div class="card"><h3>الصفائح الدموية (Platelets)</h3><p>المسؤولة عن تجلط الدم. تغيرها يحتاج متابعة مع الطبيب خاصة لو صاحبه نزيف أو كدمات.</p></div>
+      <div class="card"><h3>السكر التراكمي (HbA1c)</h3><p>يعطي متوسط السكر في الدم خلال حوالي ثلاثة أشهر، ويستعمله الأطباء في متابعة السكري.</p></div>
+      <div class="card"><h3>الكرياتينين (Creatinine)</h3><p>مؤشر يساعد الأطباء على تقييم وظائف الكلى، ويُقرأ مع عوامل أخرى مثل العمر والوزن.</p></div>
+      <div class="card"><h3>إنزيمات الكبد (ALT وAST)</h3><p>مؤشرات تستعملها الفحوص لمتابعة صحة الكبد. ارتفاعها له أسباب متعددة، والتفسير عند الطبيب.</p></div>
+      <div class="card"><h3>الفيريتين (Ferritin)</h3><p>يعكس مخزون الحديد في الجسم، ويُقرأ مع الهيموغلوبين ومؤشرات أخرى.</p></div>
+      <div class="card"><h3>فيتامين د (25-OH Vitamin D)</h3><p>مؤشر لمستوى فيتامين د في الدم. اتجاهه المنخفض شائع، والعلاج يحدده الطبيب.</p></div>
+      <div class="card"><h3>المرجع أو النطاق الطبيعي</h3><p>المدى اللي يعتبره المختبر طبيعيا عند أغلب الناس، ويختلف حسب المختبر والعمر والجنس.</p></div>
+      <div class="card"><h3>الرنين المغناطيسي (MRI)</h3><p>فحص يستعمل المغناطيس والموجات لتصوير الأنسجة الداخلية، ومنها الدماغ والعمود الفقري والمفاصل.</p></div>
+      <div class="card"><h3>الأشعة المقطعية (CT)</h3><p>فحص بالأشعة السينية يعطي صورا مقطعية للجسم، ويُستعمل لتقييم إصابات وأمراض كثيرة بسرعة.</p></div>
+      <div class="card"><h3>الآفة (Lesion)</h3><p>مصطلح عام يعني أي منطقة غير طبيعية في النسيج. معناها الدقيق يحدده الطبيب بعد تقييم كامل، والتقرير وحده لا يكفي.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== السلامة ===== -->
+  <div class="panel" id="panel-safety">
+    <h2 class="panel-title">تنبيهات السلامة</h2>
+    <div class="warn" style="margin-top:14px">
+      <strong>⚠️ تنبيه مهم</strong>
+      <ul>
+        <li>صحتي بالليبي شرح عام للمعلومات الطبية، <strong>ولا يشخّص مرض ولا يصف علاجا أو جرعات أدوية.</strong></li>
+        <li>ما يغنيش عن رأي الطبيب المختص، خاصة قبل أي قرار يتعلق بالعلاج.</li>
+        <li>إذا عندك ألم شديد في الصدر، ضيق نفس، ضعف مفاجئ في جهة من الجسم، أو تشوش في الكلام، <strong>توجه للطوارئ أو اتصل بالإسعاف فورا.</strong></li>
+        <li>لا تكتب في أي خانة اسمك ولا رقم هويتك ولا بيانات تعرّفك.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== الأسئلة الشائعة ===== -->
+  <div class="panel" id="panel-faq">
+    <h2 class="panel-title">أسئلة شائعة</h2>
+    <div style="margin-top:14px">
+      <details><summary>هل التطبيق يشخّص الأمراض؟</summary><p>لا. يشرح المعلومات بشكل عام ويساعدك تفهم وضعك، والتشخيص والعلاج من اختصاص الطبيب.</p></details>
+      <details><summary>هل يحلل صور الرنين؟</summary><p>حاليا يشرح نص تقرير الأشعة فقط. تحليل الصور نفسها يحتاج متخصصين ومراجعة معتمدة، ولم يُضف بعد.</p></details>
+      <details><summary>هل المحادثة محفوظة؟</summary><p>المحادثة تبقى داخل الصفحة وقت فتحها فقط، ولا تُحفظ في جهازك ولا في مكان آخر من الموقع.</p></details>
+      <details><summary>بياناتي في أمان؟</summary><p>لا تكتب بياناتك الشخصية في أي خانة. مفتاح الذكاء الاصطناعي محفوظ على الخادم ولا يظهر للزوار.</p></details>
+    </div>
+  </div>
+
+</main>
+
+<footer>© صحتي بالليبي. المعلومات عامة وتعليمية ولا تغني عن استشارة الطبيب.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ===== الملاحظات: صاحب الموقع يعدّل هذه القائمة فقط. الأحدث أولا. =====
+// لإضافة ملف PDF: ضعه في مجلد files وأضف "file": "files/اسم-الملف.pdf"
+const NOTES = [
+  { date: "2026-12-19", title: "مرحبا بكم", text: "هذا المكان للملاحظات والتقارير والأبحاث العلمية التي ينشرها صاحب الموقع." }
+];
+
+function renderNotes() {
+  const list = $("notes-list");
+  list.innerHTML = "";
+  if (!NOTES.length) {
+    list.innerHTML = '<p class="empty">لا توجد ملاحظات بعد.</p>';
+    return;
+  }
+  NOTES.forEach(n => {
+    const card = document.createElement("article");
+    card.className = "note";
+    const d = document.createElement("div"); d.className = "date"; d.textContent = n.date || "";
+    const h = document.createElement("h3"); h.textContent = n.title || "";
+    const p = document.createElement("p"); p.textContent = n.text || "";
+    card.append(d, h, p);
+    if (typeof n.file === "string" && /^files\/[^\/\\]+$/.test(n.file)) {
+      const a = document.createElement("a");
+      a.href = n.file; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "تحميل الملف ←";
+      card.append(a);
+    }
+    list.append(card);
+  });
+}
+renderNotes();
+
+// ===== التبويبات الأفقية =====
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab)));
+
+// أسهم التمرير الأفقي
+document.querySelectorAll(".arrows button").forEach(b => b.addEventListener("click", () => {
+  const box = $(b.dataset.target);
+  box.scrollBy({ left: Number(b.dataset.dir) * 300, behavior: "smooth" });
+}));
+
+// ===== الدردشة: الإجابة تملأ الشاشة، والمحادثة داخل الصفحة فقط =====
+const chatHistory = [];
+const thread = $("thread");
+const chatin = $("chatin");
+const chatgo = $("chatgo");
+
+function addQuestion(text) {
+  $("welcome").style.display = "none";
+  const q = document.createElement("div");
+  q.className = "q";
+  q.textContent = text;
+  thread.append(q);
+}
+function addAnswer(text, cls = "") {
+  const a = document.createElement("div");
+  a.className = "a " + cls;
+  a.textContent = text;
+  thread.append(a);
+  return a;
+}
+
+async function sendChat() {
+  const text = chatin.value.trim();
+  if (!text || chatgo.disabled) return;
+  chatin.value = "";
+  chatin.style.height = "auto";
+  addQuestion(text);
+  const pending = addAnswer("جاري الرد...", "loading");
+  chatgo.disabled = true;
+  try {
+    const r = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "chat", history: [...chatHistory, { role: "user", content: text }] })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "خطأ غير معروف");
+    chatHistory.push({ role: "user", content: text });
+    chatHistory.push({ role: "assistant", content: data.answer });
+    pending.classList.remove("loading");
+    pending.textContent = data.answer;
+  } catch (e) {
+    pending.classList.remove("loading");
+    pending.classList.add("error");
+    pending.textContent = "تعذر الرد الآن: " + e.message;
+  } finally {
+    chatgo.disabled = false;
+    pending.scrollIntoView({ behavior: "smooth", block: "start" });
+    chatin.focus();
+  }
+}
+
+chatgo.addEventListener("click", sendChat);
+chatin.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+chatin.addEventListener("input", () => {
+  chatin.style.height = "auto";
+  chatin.style.height = Math.min(chatin.scrollHeight, 160) + "px";
+});
+
+// ===== التحاليل والأشعة =====
+$("labgo").addEventListener("click", async () => {
+  const text = $("labin").value.trim();
+  const out = $("labout");
+  const btn = $("labgo");
+  if (!text) { out.textContent = "اكتب النص أولا."; return; }
+  btn.disabled = true;
+  out.textContent = "جاري التحليل...";
+  try {
+    const r = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "lab", kind: $("kind").value, text })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "خطأ غير معروف");
+    out.textContent = data.answer;
+  } catch (e) {
+    out.textContent = "تعذر الشرح الآن: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

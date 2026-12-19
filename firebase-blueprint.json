@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "OwnerNote": {
+      "title": "OwnerNote",
+      "description": "Announcement, research note, medical tip, or safety alert published by the app owner for all users.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner who created this note."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short headline for the note or announcement (1-120 chars)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Full text content of the note or announcement (1-3000 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["announcement", "note", "research", "alert"],
+          "description": "Display category tag for styling the card."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "important", "urgent"],
+          "description": "Urgency level determining visual emphasis."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned to the top of users' notes strip."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the note is visible to regular users (false = owner draft)."
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "description": "Optional external HTTPS link to a PDF, research paper, or medical source."
+        },
+        "attachmentLabel": {
+          "type": "string",
+          "description": "Optional Arabic label for the attachment link."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "authorId",
+        "title",
+        "body",
+        "category",
+        "priority",
+        "pinned",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedConsultation": {
+      "title": "SavedConsultation",
+      "description": "Private medical consultation, lab test explanation, or radiology report explanation saved by an individual user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short summary label (1-120 chars)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["chat", "lab", "report"],
+          "description": "Source feature of the saved consultation."
+        },
+        "query": {
+          "type": "string",
+          "description": "User's question or pasted report text (1-3000 chars)."
+        },
+        "answer": {
+          "type": "string",
+          "description": "AI explanation in Libyan Arabic (1-12000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "kind", "query", "answer", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/owner_notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerNote"
+      },
+      "description": "Owner-published announcements, research papers, and safety notes visible live to all signed-in users; drafts visible only to the verified owner."
+    },
+    "/users/{userId}/saved_consultations/{consultationId}": {
+      "schema": {
+        "$ref": "#/entities/SavedConsultation"
+      },
+      "description": "Private saved medical AI consultations and lab/radiology explanations strictly isolated per user."
+    }
+  }
+}
